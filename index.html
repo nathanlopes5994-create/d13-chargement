@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>District 13 RP - Chargement</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0c0e13; color: #f2f4f7;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+  .fond { position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 10%, rgba(229,72,77,0.18), transparent 55%),
+                radial-gradient(ellipse at 90% 90%, rgba(229,72,77,0.10), transparent 50%),
+                linear-gradient(160deg, #11141b 0%, #0a0c10 100%); }
+  .grille { position: absolute; inset: 0; opacity: 0.06;
+    background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+    background-size: 64px 64px; }
+  .page { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 6vh 7vw; }
+  .logo { font-size: 6.2vw; font-weight: 900; letter-spacing: 0.04em; line-height: 1; }
+  .logo span { color: #e5484d; }
+  .sous { margin-top: 1.2vh; font-size: 1.25vw; letter-spacing: 0.35em; color: #969eaa; text-transform: uppercase; }
+  .infos { margin-top: 3vh; display: flex; gap: 1.2vw; flex-wrap: wrap; }
+  .pastille { background: rgba(26,30,38,0.85); border: 1px solid rgba(255,255,255,0.06); border-radius: 999px;
+    padding: 0.7vh 1.2vw; font-size: 1vw; color: #c9ced6; }
+  .pastille b { color: #f2f4f7; }
+  .milieu { display: flex; gap: 2vw; align-items: stretch; }
+  .carte { flex: 1; background: rgba(20,23,30,0.82); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 2.4vh 1.6vw; }
+  .carte h2 { font-size: 1.05vw; letter-spacing: 0.2em; text-transform: uppercase; color: #e5484d; margin-bottom: 1.4vh; }
+  .carte p, .carte li { font-size: 1.05vw; line-height: 1.55; color: #d9dde3; }
+  .carte ul { list-style: none; }
+  .carte li::before { content: "\2022  "; color: #e5484d; }
+  .astuce { min-height: 6vh; transition: opacity 0.6s; }
+  .bas { }
+  .statut { display: flex; justify-content: space-between; font-size: 1vw; color: #969eaa; margin-bottom: 1vh; }
+  .statut #fichier { max-width: 70%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .barre { height: 0.9vh; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .barre div { height: 100%; width: 0%; background: linear-gradient(90deg, #e5484d, #ff7b7f); border-radius: 999px; transition: width 0.4s; }
+  .note { margin-top: 1.2vh; font-size: 0.85vw; color: #6f7784; }
+</style>
+</head>
+<body>
+<div class="fond"></div>
+<div class="grille"></div>
+<div class="page">
+  <div>
+    <div class="logo">DISTRICT <span>13</span></div>
+    <div class="sous">Roleplay français &middot; France contemporaine</div>
+    <div class="infos">
+      <div class="pastille">Carte : <b id="map">...</b></div>
+      <div class="pastille">Joueurs max : <b id="max">...</b></div>
+      <div class="pastille">Bienvenue <b id="pseudo">à toi</b></div>
+    </div>
+  </div>
+
+  <div class="milieu">
+    <div class="carte">
+      <h2>Le saviez-vous ?</h2>
+      <p class="astuce" id="astuce">Appuie sur F4 pour ouvrir le menu de la ville : métiers, achats, activités.</p>
+    </div>
+    <div class="carte">
+      <h2>Règles essentielles</h2>
+      <ul>
+        <li>Pas de Freekill : pas de meurtre sans raison RP.</li>
+        <li>NoFear : braqué ? Tu obéis.</li>
+        <li>NLR : après ta mort, tu oublies et tu t'éloignes.</li>
+        <li>Pas de Metagaming ni de Powergaming.</li>
+        <li>Un souci ? Tape @ suivi de ton message.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bas">
+    <div class="statut"><span id="fichier">Connexion au serveur...</span><span id="compte"></span></div>
+    <div class="barre"><div id="progres"></div></div>
+    <div class="note">Première connexion : le téléchargement du contenu peut prendre quelques minutes. Il ne se refait pas ensuite.</div>
+  </div>
+</div>
+
+<script>
+var total = 0, restants = 0;
+var astuces = [
+  "Appuie sur F4 pour ouvrir le menu de la ville : métiers, achats, activités.",
+  "En Citoyen, tape /livraison pour gagner tes premiers euros.",
+  "Range ton argent à la banque : le liquide se perd et se vole.",
+  "Appuie sur C avec une arme en main pour installer viseurs et silencieux.",
+  "Des événements surprises tombent toutes les 40 minutes environ : largages, chasse au trésor, Happy Hour...",
+  "Connecte-toi chaque jour : ta récompense quotidienne grimpe jusqu'à 15 000 €.",
+  "Les métiers BAC, GIGN et Chef de gang se débloquent avec le temps de jeu.",
+  "Chapeaux, lunettes, masques : passe à la boutique de mode ou dans l'onglet Cosmétiques du F4.",
+  "Tape !aide dans le chat pour revoir les touches et les règles."
+];
+var idx = 0;
+setInterval(function () {
+  var el = document.getElementById("astuce");
+  el.style.opacity = 0;
+  setTimeout(function () { idx = (idx + 1) % astuces.length; el.innerHTML = astuces[idx]; el.style.opacity = 1; }, 600);
+}, 7000);
+
+function maj() {
+  var pct = total > 0 ? Math.round((total - restants) / total * 100) : 0;
+  document.getElementById("progres").style.width = pct + "%";
+  document.getElementById("compte").innerHTML = total > 0 ? (total - restants) + " / " + total + " fichiers" : "";
+}
+// Fonctions appelées automatiquement par Garry's Mod pendant le chargement
+function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode) {
+  document.getElementById("map").innerHTML = mapname || "...";
+  document.getElementById("max").innerHTML = maxplayers || "...";
+}
+function SetFilesTotal(n) { total = n; restants = n; maj(); }
+function SetFilesNeeded(n) { restants = n; maj(); }
+function DownloadingFile(f) { document.getElementById("fichier").innerHTML = "Téléchargement : " + String(f).replace(/</g, "&lt;"); }
+function SetStatusChanged(s) {
+  document.getElementById("fichier").innerHTML = String(s).replace(/</g, "&lt;");
+  if (/Sending client info|Envoi/i.test(s)) { document.getElementById("progres").style.width = "100%"; }
+}
+</script>
+</body>
+</html>
